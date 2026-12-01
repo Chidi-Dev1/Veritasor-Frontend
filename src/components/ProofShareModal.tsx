@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useToast } from './ToastContext'
 import { validatePassword, scorePassword } from '../utils/passwordPolicy'
+import { copyToClipboard } from '../utils/copyToClipboard'
 
 const STRENGTH_COPY: Record<number, string> = {
   0: 'Enter a password to see its strength',
@@ -75,12 +76,15 @@ export default function ProofShareModal({ isOpen, onClose, attestationId }: Proo
   }
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(generatedLink)
+    const ok = await copyToClipboard(generatedLink)
+    if (ok) {
       setIsCopied(true)
       setTimeout(() => setIsCopied(false), 2000)
-    } catch {
-      addToast('Failed to copy link.', 'error')
+    } else {
+      addToast('Failed to copy link. Please copy it manually.', 'error')
+      // Select the text so the user can copy manually
+      const linkInput = modalRef.current?.querySelector<HTMLInputElement>('input[aria-label="Generated link"]')
+      linkInput?.select()
     }
   }
 
